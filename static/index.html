@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stamper · ทำแม่พิมพ์ดินจากลายเส้น</title>
+<link rel="stylesheet" href="/static/style.css">
+<script type="importmap">{"imports":{"three":"/static/vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<header>
+  <h1>Stamper <small class="ver">v1.6.1</small></h1>
+  <p>ใส่รูปลายเส้นดำ แล้วได้ไฟล์ STL ของตัวตัดดินหรือตัวปั๊มลาย (Bambu A1) หรือ SVG สำหรับยิงยางแสตมป์เลเซอร์ (xTool M2)</p>
+</header>
+<main>
+  <section class="panel controls">
+    <label id="drop" class="drop">
+      <input type="file" id="file" accept=".png,.jpg,.jpeg,.webp,.bmp,.svg,.heic,.heif,.pdf,image/heic,application/pdf" hidden>
+      <img id="thumb" alt="" hidden>
+      <span id="dropText">ลากรูปมาวางตรงนี้ หรือคลิกเพื่อเลือกไฟล์<br><small>รองรับ PNG, JPG, HEIC (iPhone), SVG และ PDF</small></span>
+    </label>
+    <div id="srcOpts" class="srcopts" hidden>
+      <div id="pdfOpts" class="row" hidden>
+        <span>หน้า PDF</span>
+        <button type="button" class="mini" id="pdfPrev" aria-label="หน้าก่อน">‹</button>
+        <input type="number" id="pdfPage" min="1" value="1">
+        <span id="pdfCount"></span>
+        <button type="button" class="mini" id="pdfNext" aria-label="หน้าถัดไป">›</button>
+      </div>
+      <label id="svgOpts" class="check" hidden><input type="checkbox" id="svgRaster"> ใช้ SVG เป็นรูปภาพ (เพื่อใช้ปากกาแก้เส้นได้)</label>
+      <p id="srcStatus" class="sl-hint"></p>
+    </div>
+
+    <div class="group">
+      <div class="label">โหมด</div>
+      <div class="seg" data-name="mode">
+        <button data-v="pump" class="on">Pump<small>กดให้เป็นลาย ดินไม่ขาด</small></button>
+        <button data-v="cut">Cut<small>กดแล้วดินขาดเป็นชิ้น</small></button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">ชนิดดิน</div>
+      <div class="seg" data-name="clay">
+        <button data-v="air" class="on">Air clay</button>
+        <button data-v="polymer">Polymer</button>
+      </div>
+    </div>
+
+    <div class="group">
+      <div class="label">ความกว้างของลาย (มม.)</div>
+      <div class="hint" style="font-size:12px;opacity:.65;margin:-2px 0 6px">ไม่รวมขอบ ชิ้นจริงจะใหญ่กว่านี้ราว 5–13 มม. ดูขนาดนอกสุดได้หลังกดสร้าง</div>
+      <div class="seg" data-name="size">
+        <button data-v="40">40</button>
+        <button data-v="60">60</button>
+        <button data-v="80" class="on">80</button>
+        <input type="number" id="sizeCustom" min="15" max="240" step="1" placeholder="กำหนดเอง">
+      </div>
+    </div>
+
+    <div class="group lineread">
+      <div class="label row">การอ่านเส้นจากรูป
+        <button type="button" id="resetLines" class="mini" title="ความเข้ม 50 · รายละเอียด 50">กลับค่าเดิม</button></div>
+      <div class="seg imgtype" data-name="imgtype">
+        <button data-v="lineart" class="on">ลายเส้นดำ<small>line art</small></button>
+        <button data-v="cartoon">การ์ตูนสี<small>full colour</small></button>
+        <button data-v="photo">รูปถ่าย<small>photo</small></button>
+      </div>
+      <label class="slider t-lineart">
+        <span class="sl-head">ความเข้มของเส้น <output id="ink_level_v">50</output></span>
+        <input type="range" id="ink_level" min="0" max="100" step="1" value="50">
+        <span class="sl-hint">เพิ่มเพื่อเก็บเส้นจางๆ ลดเพื่อเก็บเฉพาะเส้นดำเข้ม (เหมาะกับรูปถ่ายที่มีเงา)</span>
+      </label>
+      <label class="slider t-cartoon" hidden>
+        <span class="sl-head">จำนวนสี <output id="cartoon_colours_v">50</output></span>
+        <input type="range" id="cartoon_colours" min="0" max="100" step="1" value="50">
+        <span class="sl-hint">เพิ่มเพื่อแยกสีที่ใกล้กันออกเป็นคนละส่วน (ได้เส้นขอบมากขึ้น) ลดเพื่อรวมสีคล้ายๆ กัน</span>
+      </label>
+      <label class="slider t-cartoon" hidden>
+        <span class="sl-head">ความหนาเส้นขอบ <output id="cartoon_width_v">50</output></span>
+        <input type="range" id="cartoon_width" min="0" max="100" step="1" value="50">
+        <span class="sl-hint">เส้นที่ได้มาจากรอยต่อระหว่างสี ไม่ใช่หมึกดำ</span>
+      </label>
+      <label class="slider t-photo" hidden>
+        <span class="sl-head">ความไวของเส้น <output id="photo_sens_v">50</output></span>
+        <input type="range" id="photo_sens" min="0" max="100" step="1" value="50">
+        <span class="sl-hint">เพิ่มเพื่อเก็บขอบที่ตัดกันน้อย ลดเพื่อเก็บเฉพาะขอบชัดๆ</span>
+      </label>
+      <label class="slider t-photo" hidden>
+        <span class="sl-head">ลดจุดรบกวน <output id="photo_denoise_v">50</output></span>
+        <input type="range" id="photo_denoise" min="0" max="100" step="1" value="50">
+        <span class="sl-hint">เพิ่มเพื่อลบลายเม็ดและพื้นผิวในรูป ลดเพื่อเก็บรายละเอียดเล็กๆ</span>
+      </label>
+      <label class="slider">
+        <span class="sl-head">เก็บรายละเอียด <output id="detail_v">50</output></span>
+        <input type="range" id="detail" min="0" max="100" step="1" value="50">
+        <span class="sl-hint">เพิ่มเพื่อเก็บเส้นสั้นและจุดเล็กๆ ลดเพื่อตัดเศษและจุดรบกวนออก (เส้นที่ได้หนาอย่างน้อย 0.8 มม. เสมอ)</span>
+      </label>
+      <label class="check t-lineart t-photo"><input type="checkbox" id="invert"> รูปพื้นดำ เส้นขาว</label>
+      <label class="check"><input type="checkbox" id="simplify"> ลดรายละเอียดตามขนาดแสตมป์</label>
+      <div id="simplifyOpts" class="simplify" hidden>
+        <p class="sl-hint">ค่าทั้งหมดเป็นมิลลิเมตรที่ขนาดจริง (<span id="simpSize">80</span> มม.) ค่าเริ่มต้นตั้งจากผลกดจริงของ Pump 80 v3</p>
+        <label class="slider"><span class="sl-head">เส้นบางกว่านี้ให้กดลึกขึ้น <output id="thin_width_v"></output></span>
+          <input type="range" id="thin_width" min="0.5" max="3" step="0.1" value="1.6"></label>
+        <label class="slider"><span class="sl-head">ลึกเพิ่ม <output id="extra_depth_v"></output></span>
+          <input type="range" id="extra_depth" min="0" max="1.5" step="0.1" value="0.6">
+          <span class="sl-hint" id="depthHint"></span></label>
+        <label class="slider"><span class="sl-head">ความกว้างเส้นอย่างน้อย <output id="min_line_width_v"></output></span>
+          <input type="range" id="min_line_width" min="0.8" max="2" step="0.1" value="1.0"></label>
+        <label class="slider"><span class="sl-head">ลบจุดที่เล็กกว่า <output id="min_speck_area_v"></output></span>
+          <input type="range" id="min_speck_area" min="0" max="5" step="0.1" value="0.8"></label>
+        <label class="slider"><span class="sl-head">เตือนช่องแคบกว่า (สีแดง) <output id="min_gap_v"></output></span>
+          <input type="range" id="min_gap" min="0.5" max="3" step="0.1" value="1.5"></label>
+      </div>
+      <p id="lineStatus" class="sl-hint"></p>
+    </div>
+
+    <details>
+      <summary>ตั้งค่าเพิ่มเติม</summary>
+      <div class="grid">
+        <label>ความหนาดิน (มม.)<input type="number" id="clay_thickness" step="0.1" value="3.5"></label>
+        <label>ความลึกลาย (มม.)<input type="number" id="emboss_depth" step="0.1" placeholder="อัตโนมัติ (40% ของดิน)"></label>
+        <label class="pumpOnly">ความหนาแผ่นหลัง (มม.)<input type="number" id="plate_thickness" step="0.5" value="4"></label>
+        <label class="pumpOnly">ด้ามจับ
+          <select id="handle"><option value="on">มีด้ามจับทรงเห็ด</option><option value="off">ไม่มี</option></select></label>
+        <label class="cutOnly" hidden>ด้านหลัง
+          <select id="backplate"><option value="open">โปร่ง (มีคานค้ำต่ำๆ)</option><option value="full">แผ่นทึบ</option></select></label>
+      </div>
+    </details>
+
+
+    <details id="laserBox" open>
+      <summary>ส่งออก SVG สำหรับเลเซอร์ (ยางแสตมป์)</summary>
+      <p class="sl-hint" style="margin:8px 0 6px">กลับซ้าย–ขวาให้อยู่แล้ว ขนาดจริงเป็นมม. สีดำ = ส่วนที่ยกไว้ติดหมึก (ไม่เปลี่ยนไฟล์ STL)</p>
+      <label class="check"><input type="checkbox" id="laser_invert"> สลับขาวดำ (ดำ = พื้นหลังที่จะยิงออก — เหมาะกับ XCS fill engrave)</label>
+      <label class="check"><input type="checkbox" id="laser_border"> ใส่กรอบสี่เหลี่ยมรอบลาย</label>
+      <button type="button" id="laserGo" class="secondary" disabled>ดาวน์โหลด SVG เลเซอร์</button>
+      <p id="laserStatus" class="status"></p>
+    </details>
+
+    <button id="go" class="primary" disabled>สร้างไฟล์</button>
+    <p id="status" class="status"></p>
+  </section>
+
+  <section class="panel results" id="results" hidden>
+    <div class="tabs">
+      <button data-tab="clay" class="on">รอยบนดิน</button>
+      <button data-tab="lines">เส้นที่ใช้</button>
+      <button data-tab="edit" hidden>แก้เส้น</button>
+      <button data-tab="model">โมเดล 3 มิติ</button>
+    </div>
+    <div class="tab" id="tab-clay"><img id="clayImg" alt="ภาพจำลองรอยบนดิน"><p class="hint">ภาพจำลองดินหลังกด หันทางเดียวกับรูปที่วาด</p></div>
+    <div class="tab" id="tab-lines" hidden><img id="linesImg" alt="ภาพเทียบเส้น"><p class="hint">ดำคือหมึกที่เก็บไว้ แดงคือเงาหรือสีที่ตัดทิ้ง ส้มคือจุดที่เล็กเกินจะปริ้นได้ ม่วงคือส่วนที่เชื่อมช่องแคบให้ติดกัน</p></div>
+    <div class="tab" id="tab-edit" hidden>
+      <div class="pen">
+        <div class="seg" data-name="pen">
+          <button data-v="draw" class="on" title="D">วาดต่อเส้น</button>
+          <button data-v="erase" title="E">ลบจุดเกิน</button>
+        </div>
+        <label class="brush">ขนาดแปรง <input type="range" id="brush" min="2" max="60" value="10"> <output id="brush_v">10</output></label>
+        <button type="button" class="mini" id="undo" disabled title="⌘Z">ย้อน</button>
+        <button type="button" class="mini" id="redo" disabled title="⇧⌘Z">ทำซ้ำ</button>
+        <button type="button" class="mini" id="clearEdits" disabled>ล้างที่แก้</button>
+        <button type="button" class="mini strong" id="applyEdits">ดูเส้นที่ใช้</button>
+        <span id="gapNote" class="gapnote" hidden></span>
+      </div>
+      <div class="canvaswrap" id="canvasWrap"><img id="editBg" alt=""><canvas id="maskCanvas"></canvas><canvas id="gapCanvas"></canvas><div id="brushCursor"></div></div>
+      <p class="hint" id="editHint">ดำคือเส้นที่จะทำเป็นลาย ใช้ "ลบจุดเกิน" ลบเศษเล็กๆ หรือ "วาดต่อเส้น" เชื่อมเส้นที่ขาด ที่แก้จะใช้ตอนกดสร้างไฟล์ และยังอยู่แม้เลื่อนแถบการอ่านเส้น</p>
+    </div>
+    <div class="tab" id="tab-model" hidden><div id="viewer"></div><p class="hint">ลากเพื่อหมุน เลื่อนเพื่อซูม ตัวพิมพ์จะกลับด้านจากรูปวาด เพื่อให้รอยบนดินออกมาตรงกับรูป</p></div>
+    <div class="facts" id="facts"></div>
+    <div class="gapwarn" id="gapWarn" role="alert" hidden></div>
+    <ul class="warns" id="warns"></ul>
+    <div class="downloads" id="downloads"></div>
+  </section>
+</main>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
