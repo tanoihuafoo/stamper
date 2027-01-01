@@ -27,7 +27,6 @@ app = Flask(__name__, static_folder=os.path.join(HERE, "static"), static_url_pat
 app.config["MAX_CONTENT_LENGTH"] = 25 * 1024 * 1024
 LOCK = threading.Lock()
 
-# Clay presets. Both start at what พี่ตา rolls today (3-4 mm); tune after real test presses.
 CLAY_PRESETS = {"air": {"label": "ดิน air clay", "clay_thickness": 3.5},
                 "polymer": {"label": "ดิน polymer", "clay_thickness": 3.5}}
 
