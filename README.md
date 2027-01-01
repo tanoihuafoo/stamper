@@ -1,15 +1,38 @@
-# Stamper: สร้างแม่พิมพ์กดดินจากรูปวาด
+# Stamper
 
-เวอร์ชัน 1.6.1
+**เวอร์ชัน / Version 1.6.1**
 
-เว็บแอปที่รันบนเครื่องตัวเอง ใส่รูปลายเส้นแล้วได้ไฟล์ STL ไปปริ้นบน Bambu A1 ไม่ต้องสมัครอะไร รูปไม่ถูกส่งออกไปนอกเครื่อง
+วาดลายที่ชอบ แล้วเปลี่ยนเป็นแม่พิมพ์กดดินหรือตรายางของตัวเอง  
+Turn your own drawings into clay stamps and rubber stamps.
 
-## สิ่งที่ต้องมี
+Stamper เป็นเว็บแอปที่รันบนเครื่องตัวเอง ใส่รูปลายเส้นแล้วได้ไฟล์ STL สำหรับแม่พิมพ์กดดินและตรายาง ไปพิมพ์ 3D บน Bambu Lab A1 หรือได้ไฟล์ SVG สำหรับแกะแผ่นยางตรายางด้วยเลเซอร์บน xTool M2 รูปไม่ถูกส่งออกไปนอกเครื่อง
 
-- macOS
-- Python 3.10 ขึ้นไป ([python.org](https://www.python.org/downloads/))
+Stamper is a local web app. You give it line art and it builds an STL for clay cutters and stamps, meant to be printed on a Bambu Lab A1, or an SVG for rubber-stamp laser engraving on an xTool M2. Pictures stay on your computer.
 
-## วิธีเปิดบน Mac
+## ตัวอย่างใน repo / Example images already in this repo
+
+ลายชินชิลล่า / Chinchilla line art (`samples/chinchilla_pump80_v3.png`):
+
+![ตัวอย่างลายชินชิลล่า / Chinchilla sample](samples/chinchilla_pump80_v3.png)
+
+การ์ตูนสี / Colour cartoon (`samples/cartoon_hamster.png`):
+
+![ตัวอย่างการ์ตูนหนูแฮมสเตอร์ / Cartoon hamster sample](samples/cartoon_hamster.png)
+
+รูปถ่ายลายเส้น / Photo of a line drawing (`samples/photo_of_drawing.jpg`):
+
+![ตัวอย่างรูปถ่ายลายนก / Photo of a bird drawing](samples/photo_of_drawing.jpg)
+
+ไฟล์อื่นใน `samples/`: `flower.svg`, `iphone_bird.heic`, `photo_specks_gap.jpg`, `two_pages.pdf`
+
+## สิ่งที่ต้องมี / Requirements
+
+- Python 3.10 ขึ้นไป / Python 3.10 or newer ([python.org](https://www.python.org/downloads/))
+- ใช้คำสั่ง `python3` (บางเครื่องอาจเป็น `python`) แอปเปิดให้ใช้เฉพาะบนเครื่องตัวเองเท่านั้น
+
+Commands use `python3` (on some systems it is `python`). The app only listens on localhost.
+
+## ติดตั้งและเปิดแอป / Install and run the Flask app
 
 ```bash
 git clone https://github.com/tanoihuafoo/stamper.git
@@ -17,127 +40,147 @@ cd stamper
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python app.py
 ```
 
-เริ่มแอปอย่างใดอย่างหนึ่ง:
+บน Windows ใช้ `.venv\Scripts\activate` แทน `source .venv/bin/activate`
 
-- ดับเบิลคลิก `start.command` (ครั้งแรกสคริปต์สร้าง `.venv` และติดตั้งให้เอง ถ้ายังไม่มี)
-- หรือใน Terminal ที่เปิด venv แล้ว: `python app.py`
+On Windows, activate with `.venv\Scripts\activate` instead of `source .venv/bin/activate`.
 
-เบราว์เซอร์จะเปิด http://127.0.0.1:8765
+เริ่มแอปอย่างใดอย่างหนึ่ง / Start the app in either way:
 
-ถ้า Mac บอกว่าเปิด `start.command` ไม่ได้เพราะไม่รู้จักผู้พัฒนา ให้คลิกขวาที่ไฟล์แล้วเลือก Open หนึ่งครั้ง ถ้าขึ้นว่าไม่มีสิทธิ์เปิดไฟล์ ให้รัน `chmod +x start.command` แล้วลองใหม่
+- ดับเบิลคลิก `start.command` บน macOS (ครั้งแรกสคริปต์สร้าง `.venv` และรัน `pip install -r requirements.txt` ให้เอง)
+- หรือหลังเปิด venv แล้ว: `python app.py`
 
-## วิธีใช้
-- **Pump**: กดลงเป็นลาย ดินไม่ขาด ได้แผ่นแม่พิมพ์กับด้ามจับเห็ดแยกอีกไฟล์
-- **Cut**: กดแล้วดินขาดเป็นรูปตามเส้นรอบนอก พร้อมลายข้างใน
-- เลือกชนิดดินและขนาด (40, 60, 80 มม. หรือพิมพ์เอง) เลขนี้คือความกว้างของลาย ไม่รวมขอบ ชิ้นจริงจะใหญ่กว่า เช่นตั้ง 80 ได้ Pump ราว 85×87 มม. และ Cut ราว 90×93 มม. แนะนำ 80 มม. เพราะรายละเอียดหน้าชัดกว่า
-- แท็บ "รอยบนดิน" คือภาพจำลองรอยที่จะได้ ทิศเดียวกับรูปวาด
-- ค่าดินทั้งสองแบบตั้งไว้ 3.5 มม. ไปก่อน จะปรับหลังลองกดจริง
+แอปจะเปิดเบราว์เซอร์ไปที่ **http://127.0.0.1:8765** ให้เอง  
+The app opens your browser at **http://127.0.0.1:8765**.
 
-### การอ่านเส้นจากรูป
-ใต้ช่องขนาดมีแถบเลื่อนสองอัน ค่าเริ่มต้นคือ 50 ทั้งคู่ **ความเข้มของเส้น** ยิ่งเลื่อนขึ้นยิ่งเก็บเส้นจางๆ ได้ ถ้าเลื่อนลงจะเก็บแค่เส้นดำเข้ม เหมาะกับรูปถ่ายที่มีเงา ส่วน **เก็บรายละเอียด** ยิ่งเลื่อนขึ้นยิ่งเก็บเส้นสั้นและจุดเล็กๆ ไว้ ถ้าเลื่อนลงจะตัดเศษรบกวนออก พอเลื่อนแถบหรือเลือกรูป แท็บ "เส้นที่ใช้" จะแสดงผลใหม่ภายในไม่กี่วินาทีโดยยังไม่สร้างโมเดล ปรับจนพอใจแล้วค่อยกด "สร้างไฟล์" ปุ่ม "กลับค่าเดิม" จะตั้งค่ากลับเป็น 50/50 ไม่ว่าจะตั้งรายละเอียดไว้เท่าไร เส้นลายก็ยังหนาอย่างน้อย 0.8 มม. ถ้ามีช่องระหว่างเส้นที่แคบกว่า 1.5 มม. จะมีคำเตือนขึ้นมา
+ตั้งค่าเพิ่มได้ / Optional environment variables:
 
-## เคล็ดลับรูป
-- ใช้รูปลายเส้นสีดำบนพื้นขาว สีเทา เงา และสีไฮไลต์จะถูกกรองออก (ถ้ารูปเป็นพื้นดำเส้นขาว ให้ติ๊ก "รูปพื้นดำ เส้นขาว")
-- จุดที่เล็กกว่า 0.8 มม. จะถูกตัดทิ้งเพราะปริ้นไม่ได้
-- ถ้าปลายเส้นหยุดห่างจากเส้นอื่นหรือขอบไม่ถึง 1.5 มม. โปรแกรมจะเชื่อมให้ติดกันเอง ดินจะได้ไม่ติดค้างในร่อง ขีดเล็กๆ เช่นขีดนิ้วเท้าหรือขีดขน ถ้าห่างไม่ถึง 0.5 มม. จะเชื่อมเข้ากับเส้นข้างๆ ถ้าห่างกว่านั้นจะขยับออกเล็กน้อย (ไม่เกิน 1.5 มม.) ส่วนตา จมูก และปากจะไม่ถูกแก้เลย ถ้าปลายเส้นอยู่ใกล้หน้าเกินไป จะร่นปลายเส้นออกแทน แท็บ "เส้นที่ใช้" แสดงส่วนที่เชื่อมเป็นสีม่วง
+- `PORT` เปลี่ยนพอร์ต / change the port
+- `NO_BROWSER=1` ไม่เปิดเบราว์เซอร์อัตโนมัติ / do not open a browser
 
-## มีอะไรใหม่ใน v1.4
+ถ้า macOS ไม่ยอมเปิด `start.command` ให้คลิกขวาแล้วเลือก Open หนึ่งครั้ง หรือรัน `chmod +x start.command`
 
-### 1. ปากกาแก้เส้น (แท็บ "แก้เส้น")
-หลังเลือกรูป โปรแกรมอ่านเส้นอัตโนมัติก่อน แล้วเปิดแท็บ **แก้เส้น** ได้
-- **ลบจุดเกิน** ระบายทับเศษหรือจุดรบกวนที่ไม่ต้องการ
-- **วาดต่อเส้น** ลากต่อเส้นที่ขาด
-- แถบ **ขนาดแปรง**, ปุ่ม **ย้อน / ทำซ้ำ** (⌘Z / ⇧⌘Z), **ล้างที่แก้**; คีย์ลัด `D` = วาด, `E` = ลบ
-- ใช้ได้ทั้งเมาส์ แทร็กแพด และปากกา (iPad/Apple Pencil ก็ได้)
-- กด **ดูเส้นที่ใช้** เพื่อดูผล เส้นที่แก้จะถูกใช้ตอนกด "สร้างไฟล์" ด้วย
-- ถ้าเลื่อนแถบการอ่านเส้นหลังแก้แล้ว ที่แก้ไว้จะยังอยู่ (โปรแกรมจำเป็นเส้นที่วาด แล้ววาดซ้ำทับผลอ่านใหม่)
+ใช้ผ่านคอมมานด์ไลน์ / Command line: `python -m stamper INPUT -o out.stl`
 
-### 2. ชนิดรูป
-- **ลายเส้นดำ** (ค่าเริ่มต้น) ทำงานเหมือน v1.3 ทุกอย่าง ผลลัพธ์เดิมไม่เปลี่ยน
-- **การ์ตูนสี** ใช้รอยต่อระหว่างสีเป็นเส้น (แบ่งสีด้วย k-means แล้วหาขอบ) เหมาะกับรูปลงสีเรียบๆ ที่ไม่มีเส้นดำ แถบ: *จำนวนสี*, *ความหนาเส้นขอบ*
-- **รูปถ่าย** ลดจุดรบกวนแล้วใช้ค่าความสว่างเฉพาะจุด (adaptive threshold) ตัดขอบกระดาษ/ขอบโต๊ะที่ชิดขอบรูปทิ้งให้ แถบ: *ความไวของเส้น*, *ลดจุดรบกวน*
-- แถบ "เก็บรายละเอียด" ใช้ได้กับทุกชนิด
+## วิธีใช้ / Usage
 
-### 3. ไฟล์ที่รองรับเพิ่ม
-- **HEIC** (รูปจาก iPhone) แปลงเป็น PNG ในเบราว์เซอร์ด้วย heic2any (ไม่ส่งออกนอกเครื่อง)
-- **PDF** เลือกหน้าได้ (ปุ่ม ‹ ›) แสดงผลด้วย pdf.js ที่ 2000 px
-- **SVG** ใช้เส้นเวกเตอร์ในไฟล์ตรงๆ เหมือนเดิม หรือติ๊ก "ใช้ SVG เป็นรูปภาพ" เพื่อแปลงเป็นรูป 2000 px แล้วใช้ปากกาแก้เส้นได้
-- PNG / JPG / WebP ใช้ได้เหมือนเดิม
+- **Pump**: กดลงเป็นลาย ดินไม่ขาด ได้แผ่นแม่พิมพ์ และถ้าเปิดตัวเลือกด้ามจับ จะได้ไฟล์ด้ามจับทรงเห็ดแยกมาอีกไฟล์  
+  **Pump**: presses a pattern; the clay is not cut through. You get a stamp plate, plus a separate mushroom handle STL when the handle is on.
+- **Cut**: กดแล้วดินขาดเป็นรูปตามเส้นรอบนอก พร้อมลายข้างใน  
+  **Cut**: cuts the clay along the outline and keeps the inner pattern.
+- เลือกชนิดดินและขนาด 40, 60, 80 มม. หรือพิมพ์เอง เลขนี้คือความกว้างของลาย ไม่รวมขอบ ชิ้นจริงจะใหญ่กว่า เช่นตั้ง 80 ได้ Pump ราว 85×87 มม. และ Cut ราว 90×93 มม. แนะนำ 80 มม. เพราะเก็บรายละเอียดเล็กๆ ได้ชัดกว่า  
+  Presets are 40, 60 and 80 mm, or type your own. The finished piece is larger because of the rim, e.g. 80 mm gives about 85×87 mm for Pump and 90×93 mm for Cut. 80 mm is recommended; the defaults were tuned at this size.
+- แท็บ **รอยบนดิน** คือภาพจำลองรอย ทิศเดียวกับรูปวาด  
+  The clay tab shows the impression in the same direction as the drawing.
+- ค่าดินเริ่มต้น 3.5 มม. ทั้ง air clay และ polymer  
+  Both clay presets start at 3.5 mm thickness.
 
-### ข้อจำกัด
-- HEIC แบบหลายภาพ (Live Photo / burst) ใช้ภาพแรก, ไฟล์ HEIC ใหญ่มากอาจใช้เวลาแปลง 2–5 วินาที
-- PDF ที่มีรหัสผ่านเปิดไม่ได้; ถ้าเป็นรูปสแกนให้เลือกชนิด "รูปถ่าย"
-- โหมดการ์ตูนสี: สีไล่เฉด (gradient) หรือเงานุ่มๆ อาจกลายเป็นเส้นเกิน ให้ลดจำนวนสีหรือใช้ปากกาลบ
-- โหมดรูปถ่าย: เหมาะกับรูปถ่ายภาพวาด/วัตถุพื้นเรียบ รูปวิวหรือคนจะได้เส้นเยอะมาก
-- ภาพเทียบช่องกลางในแท็บ "เส้นที่ใช้" จะเป็นสีแดงทั้งแผ่นกับรูปถ่าย/การ์ตูน (แสดงว่าสีพื้นถูกตัดทิ้ง ไม่ใช่ข้อผิดพลาด)
-- SVG แบบเวกเตอร์ไม่มีปากกาแก้เส้น (ต้องติ๊กใช้เป็นรูปภาพก่อน)
+### อ่านเส้นจากรูป / Reading lines
 
-## มีอะไรใหม่ใน v1.5: ลดรายละเอียดตามขนาดแสตมป์
+ใต้ช่องขนาดมีแถบเลื่อนสองอัน ค่าเริ่มต้น 50 ทั้งคู่ **ความเข้มของเส้น** ยิ่งเลื่อนขึ้นยิ่งเก็บเส้นจาง **เก็บรายละเอียด** ยิ่งเลื่อนขึ้นยิ่งเก็บเส้นสั้นและจุดเล็ก ปรับจนแท็บ **เส้นที่ใช้** พอใจ แล้วค่อยกด **สร้างไฟล์**
 
-ติ๊ก **"ลดรายละเอียดตามขนาดแสตมป์"** ใต้การอ่านเส้น (ปิดไว้เป็นค่าเริ่มต้น ถ้าไม่ติ๊ก ไฟล์ที่ได้เหมือน v1.4 ทุกไบต์) ค่าทุกช่องเป็น **มิลลิเมตรที่ขนาดจริง** ของแสตมป์ ถ้าเปลี่ยนขนาด 40/60/80 ผลจะเปลี่ยนตาม
+ชนิดรูป: **ลายเส้นดำ** (ค่าเริ่มต้น), **การ์ตูนสี**, **รูปถ่าย**  
+ไฟล์ที่รับ: PNG, JPG, WebP, BMP, SVG, HEIC/HEIF, PDF  
+HEIC ถูกแปลงเป็น PNG ในเบราว์เซอร์ด้วย heic2any PDF เลือกหน้าได้ด้วย pdf.js
 
-| แถบ | ค่าเริ่มต้น | ทำอะไร |
-|---|---|---|
-| เส้นบางกว่านี้ให้กดลึกขึ้น | 1.6 มม. | เส้น/จุดที่บางกว่านี้ถือเป็น "รายละเอียดเล็ก" |
-| ลึกเพิ่ม | 0.6 มม. | รายละเอียดเล็กนูนสูงขึ้น = กดลงดินลึกขึ้น (1.4 → 2.0 มม. กับดิน 3.5 มม.) ไม่เกิน ความหนาดิน − 1 มม. ดินจะไม่ขาด |
-| ความกว้างเส้นอย่างน้อย | 1.0 มม. | ปลายสันของรายละเอียดเล็กกว้างอย่างน้อยเท่านี้ (ปกติ 0.8 มม.) จุดเล็กๆ ถูกขยายให้ถึง |
-| ลบจุดที่เล็กกว่า | 0.8 มม.² | ลบเศษ/จุดเล็กเกินจะกดติด |
-| เตือนช่องแคบกว่า | 1.5 มม. | ช่องดินระหว่างเส้นที่แคบกว่านี้ขึ้น **สีแดง** ในแท็บ "เส้นที่ใช้" และแท็บ "แก้เส้น" |
+โหมดรูปถ่ายเหมาะกับรูปถ่ายภาพวาดบนพื้นเรียบ รูปคนจะได้เส้นเยอะมาก
 
-ส่วนที่กว้าง (ตา จมูก จุดใหญ่ เส้นขอบรอบตัว) ยังสูงเท่าเดิม
+Two sliders sit under the size field, both starting at 50. **Ink level** keeps fainter lines as you raise it. **Detail** keeps shorter strokes and small dots as you raise it. Adjust until the **lines used** tab looks right, then click **Generate**. Image types are black line art (default), colour cartoon, and photo. Accepted files are PNG, JPG, WebP, BMP, SVG, HEIC/HEIF, and PDF. The browser converts HEIC with heic2any and can page through a PDF with pdf.js. Photo mode is meant for a picture of a drawing on a plain background; a photo of a person produces too many lines.
 
-**แก้ช่องแคบด้วยปากกา**: เปิดแท็บ "แก้เส้น" จะเห็นจุดสีแดงทับบนรูป ใช้ "ลบจุดเกิน" ลบเส้นที่ชิดกันออก หรือ "วาดต่อเส้น" ถมให้ติดกัน แล้วกด "ดูเส้นที่ใช้" จุดแดงจะลดลง ขนาดแปรงแสดงเป็น มม. ที่ขนาดจริง
+### ปากกาแก้เส้น / Line pen
 
-### ตั้งค่าเริ่มต้นจากอะไร (Pump 80 v3 ชินชิล่า)
-ไฟล์ที่กดจริง `test/print/chinchilla_pump_80mm_v3.stl` สร้างซ้ำได้ตรงทุกไบต์จาก `test/chinchilla.png` ที่ Pump 80 มม. ค่าเดิม (50/50) วัดที่ขนาดจริงได้ว่า
-- ตา: กว้าง 4.5–6.0 มม. (เทียบวงกลม 5.5–6.6 มม.) กดแล้ว **ชัด**
-- จุดนิ้วเท้าและจุดในหู: เทียบวงกลม 1.37–1.60 มม. (กว้างจริง 0.7–1.1 มม.) และอยู่ห่างเส้นขอบแค่ 0.17–0.77 มม. กดแล้ว **ตื้นเกือบหาย**
-- เส้นในทุกเส้น (ขีดนิ้วเท้า เส้นในหู ปาก) วาดหนา 1.14–1.43 มม. แต่ในไฟล์ทุกเส้นเป็นสันขนาดเดียวกัน (โคน 1.2 ปลาย 0.8 มม. สูง 1.4 มม.)
-- จึงตั้งเกณฑ์ "บาง" ที่ 1.6 มม. (ครอบคลุมจุดเท้า/หู แต่ไม่รวมตา) และเตือนช่องแคบที่ 1.5 มม. (กฎเดียวกับตัวเชื่อมช่อง ส่วนช่องรอบหน้าที่ชัดกว้าง ≥ 2.6 มม.)
-- หมายเหตุ: ปากแบบ :3 ก็บางเท่าเส้นอื่น จึงถูกกดลึกขึ้นด้วย (ไม่เสียหาย แค่ลึกกว่าเดิม)
+หลังเลือกรูป เปิดแท็บ **แก้เส้น** เพื่อลบจุดเกินหรือวาดต่อเส้น มีขนาดแปรง ย้อน/ทำซ้ำ และล้างที่แก้ เส้นที่แก้ถูกใช้ตอนสร้างไฟล์
 
-### ข้อจำกัด v1.5
-- ความหนาเส้นวัดจากรูปที่ความละเอียดของไฟล์ รูปเล็ก (เช่น 512 px) จะวัดได้หยาบราว ±0.15 มม.
-- SVG แบบเวกเตอร์ไม่มีข้อมูลความหนาเส้น ทุกเส้นถือว่า "บาง"
-- ตำแหน่งสีแดงเป็นการประเมินจากรูปร่าง 2 มิติ (รวมมุมแคบตรงจุดที่เส้นมาบรรจบกันด้วย) ไม่ได้จำลองการไหลของดินจริง
-- การกดไม่สม่ำเสมอ (เช่นมุมขวาล่างตื้น) แก้ด้วยไฟล์ไม่ได้
+After you choose a picture, open the **edit lines** tab to erase stray marks or draw missing strokes. You can change the brush size, undo or redo, and clear the edits. The edited lines are used when you generate the files.
 
+### ลดรายละเอียดตามขนาดสแตมป์ / Simplify for stamp size
 
-## มีอะไรใหม่ใน v1.6: ส่งออก SVG สำหรับยิงยางแสตมป์เลเซอร์
+ติ๊ก **ลดรายละเอียดตามขนาดสแตมป์** เมื่อต้องการให้เส้นบางกดลึกขึ้น ค่าเป็นมิลลิเมตรที่ขนาดจริง ค่าเริ่มต้นตั้งไว้สำหรับสแตมป์ Pump ขนาด 80 มม.
 
-เพิ่มปุ่ม **ดาวน์โหลด SVG เลเซอร์** (ไม่สร้าง STL) สำหรับยิงแผ่นยาง laser-engraving บน xTool M2 หัว diode 10W
+Tick **Simplify for stamp size** when thin lines should press deeper. The values are millimetres at the finished stamp size. The defaults are set for an 80 mm Pump stamp.
 
-- กลับซ้าย–ขวาให้อยู่แล้ว (ตัวหนังสือ/ลายจะอ่านถูกตอนปั๊มหมึก)
-- ขนาดจริงเป็นมิลลิเมตร (`width`/`height` เป็น mm + `viewBox`)
-- สีดำ = ส่วนที่ยกไว้ติดหมึก (closed filled paths เหมาะกับ XCS fill engrave)
-- ตัวเลือก **สลับขาวดำ**: พื้นหลังดำถูกยิงออก ลายขาว/รู = ส่วนที่ยก — สะดวกกับ fill engrave ใน XCS
+## เคล็ดลับ Bambu Lab A1 / Bambu Lab A1 tips
+
+- ส่งออกเป็น STL สำหรับพิมพ์ 3D บน Bambu A1 ใช้ PLA ตามที่คอมมานด์ไลน์ระบุ (`Bambu A1, PLA, 0.4 mm nozzle`)
+- ความกว้างเส้นขั้นต่ำในโมเดลคือ 0.8 มม. ซึ่งเท่ากับ 2 เส้นของหัวฉีด 0.4 มม. จุดที่เล็กกว่า 0.8 มม. จะถูกตัดทิ้งเพราะพิมพ์ไม่ได้
+- ถ้าโมเดลใหญ่เกินฐานพิมพ์ โค้ดจะเตือนว่าใหญ่เกิน Bambu A1 bed **256×256×256 มม.**
+- น้ำหนักโดยประมาณคิดจากความหนาแน่น PLA 1.24 g/cm³
+- ชิ้นแม่พิมพ์ถูกกลับซ้าย–ขวาจากรูปวาด เพื่อให้รอยบนดินออกมาตรงกับรูป
+- ช่องระหว่างเส้นที่แคบกว่า 1.5 มม. จะมีคำเตือน เพราะดินอาจติดค้าง
+
+English:
+
+- Export STL and print on the Bambu Lab A1. The command line documents PLA and a 0.4 mm nozzle.
+- Minimum modelled line width is 0.8 mm (two perimeters at 0.4 mm). Dots smaller than 0.8 mm are dropped because they will not print.
+- The generator warns when the model is larger than the A1 bed (256×256×256 mm).
+- Estimated PLA mass uses 1.24 g/cm³.
+- The printed tool is mirrored left–right from the drawing so the clay impression matches the drawing.
+- Gaps narrower than 1.5 mm raise a warning because clay can stick in the groove.
+
+## เคล็ดลับ xTool M2 / xTool M2 tips
+
+ปุ่ม **ดาวน์โหลด SVG เลเซอร์** สร้างไฟล์ SVG สำหรับแกะแผ่นยางบน xTool M2 อย่างเดียว ไม่สร้าง STL  
+**Download laser SVG** writes only an SVG for engraving rubber on an xTool M2. It does not build an STL.
+
+- SVG กลับซ้าย–ขวาให้อยู่แล้ว อย่ากลับซ้ำในโปรแกรมเลเซอร์
+- ขนาดจริงเป็นมิลลิเมตร
+- สีดำ = ส่วนที่ยกไว้ติดหมึก เป็น closed filled paths
+- ตัวเลือก **สลับขาวดำ**: พื้นหลังดำถูกยิงออก ลายขาวคือส่วนที่ยก เหมาะกับ fill engrave
 - ตัวเลือก **ใส่กรอบสี่เหลี่ยม** รอบลาย
-- เตือน/ขยายเส้นหรือช่องที่แคบกว่า ~0.4 มม. **เฉพาะไฟล์ SVG** (STL/clay เหมือน v1.5 ทุกอย่าง)
+- เส้นหรือช่องที่แคบกว่าประมาณ 0.4 มม. จะถูกเตือนหรือขยายเฉพาะในไฟล์ SVG ไฟล์ STL ไม่เปลี่ยน
+- เส้นเปิดจากรูปจะถูกทำให้เป็นแถบทึบราว 0.5 มม.
 
-### ค่าเริ่มต้นสำหรับทดสอบบน xTool M2 10W (เริ่มจากตรงนี้ แล้วปรับเอง)
+English:
 
-ค่าเหล่านี้เป็น **จุดเริ่มทดลอง** จากแหล่งที่เปิดได้อยู่แล้ว ไม่ใช่ค่าที่การันตีผลกับแผ่นยางทุกยี่ห้อ:
+- **Download laser SVG** writes a mirrored millimetre SVG and does not build an STL.
+- Black filled paths are the raised, ink-bearing areas.
+- Invert makes the background black for fill-engrave workflows.
+- Laser export warns or thickens features narrower than about 0.4 mm. STL geometry stays the same.
 
-| หัวข้อ | จุดเริ่ม | ที่มา |
+ค่าเริ่มต้นสำหรับทดลองบน xTool M2 หัว diode 10W เป็นจุดเริ่มทดลอง ไม่ใช่ค่าที่รับประกันกับยางทุกยี่ห้อ  
+Starting points for an xTool M2 10W diode, not guaranteed settings for every rubber sheet:
+
+| หัวข้อ / Item | จุดเริ่ม / Start here | ที่มา / Source |
 |---|---|---|
-| วัสดุ | แผ่นยางระบุว่า laser-engraving / laser-safe เท่านั้น ห้าม PVC | [xTool M2 material cheat sheet](https://support.xtool.com/article/3538), [Beginner's guide to rubber](https://support.xtool.com/article/2446) |
-| โหมด | Process on flat surface · diode (ไม่ใช้ IR สำหรับยางแสตมป์) | เอกสาร xTool ด้านบน |
-| กำลัง / ความเร็ว (10W) | เริ่มแถว 100% power · 60 mm/s แล้วทำตารางทดสอบบนเศษแผ่น | [makerluis: M1 Ultra 10W rubber stamp](https://www.makerluis.com/diy-custom-packaging-laser-engraving-rubber-stamps-on-the-xtool-m1-ultra/) |
-| ความลึก | อาจต้องยิงหลายรอบ + เป่าเศษระหว่างรอบ (หรือเปิด air assist) | แหล่งเดียวกัน |
-| ทิศทางลาย | SVG จาก Stamper กลับด้านให้อยู่แล้ว — อย่ากลับซ้ำใน XCS | — |
-| ควัน | ระบายอากาศออกนอกห้องเสมอ | เอกสาร xTool / แนวทางทั่วไปเรื่องยาง |
+| วัสดุ / Material | แผ่นยางที่ระบุว่า laser-engraving / laser-safe เท่านั้น ห้าม PVC / laser-safe engraving rubber only; no PVC | [xTool M2 material cheat sheet](https://support.xtool.com/article/3538), [Beginner's guide to rubber](https://support.xtool.com/article/2446) |
+| โหมด / Mode | Process on flat surface · diode (ไม่ใช้ IR สำหรับยางสแตมป์ / not IR for stamp rubber) | xTool docs above |
+| กำลัง / ความเร็ว 10W | เริ่ม 100% power · 60 mm/s แล้วทำตารางทดสอบบนเศษแผ่น / start at 100% power and 60 mm/s, then test on scrap | [makerluis: M1 Ultra 10W rubber stamp](https://www.makerluis.com/diy-custom-packaging-laser-engraving-rubber-stamps-on-the-xtool-m1-ultra/) (ทดสอบบน M1 Ultra 10W / tested on an M1 Ultra 10W) |
+| ความลึก / Depth | อาจต้องยิงหลายรอบ และเป่าเศษระหว่างรอบ / several passes may be needed; clear debris between passes | same makerluis note (ทดสอบบน M1 Ultra 10W / tested on an M1 Ultra 10W) |
+| ทิศทางลาย / Orientation | SVG จาก Stamper กลับด้านให้อยู่แล้ว / Stamper already mirrors the SVG | Stamper laser export |
+| ควัน / Fumes | ระบายอากาศออกนอกห้อง / vent fumes outside | xTool docs and general rubber-laser practice |
 
-อ้างอิงเพิ่ม: [xTool material possibilities](https://support.xtool.com/article/1716) (มี Laser Engraving Rubber Sheet)
+ใช้แผ่นยางที่ผู้ผลิตบอกว่า laser-safe ห้ามยิงวัสดุที่มีคลอรีนหรือ PVC
 
-### ข้อจำกัด v1.6
-- ยัง **ไม่มี** โหมดหมึก TPU / หน้าตราเรียบเต็ม — แค่ส่งออก SVG สำหรับยิงยาง
-- เส้นเปิดจากรูปจะถูกทำให้เป็นแถบทึบ (~0.5 มม.) รายละเอียดเส้นผมบางมากอาจหาย
-- ต้องใช้แผ่นยางที่ผู้ผลิตบอกว่า laser-safe; ห้ามยิงวัสดุที่มีคลอรีน/PVC
+## Known issues / ปัญหาที่รู้แล้ว
 
-## สำหรับนักพัฒนา
-- ทดสอบทั้งหมด: `./check.sh` (คอมไพล์ Python, ตรวจ JS, pytest และ `node --test`)
-- ภาพหน้าจอ: เปิดแอปด้วย `NO_BROWSER=1 python app.py` แล้ว `python tests/e2e_shots.py` (ต้องมี playwright) ได้ไฟล์ใน `shots/v1.4_*.png` และ `python tests/e2e_shots_v15.py` ได้ `shots/v1.5_*.png` และ `python tests/e2e_shots_v16.py` ได้ `shots/v1.6_*.png`
-- ไฟล์ตัวอย่างสำหรับลอง อยู่ใน `samples/`
-- ไลบรารีเบราว์เซอร์อยู่ใน `static/vendor/` (heic2any 0.0.4 MIT, pdf.js 4.10.38 Apache-2.0) ใช้งานออฟไลน์ได้ ไม่ต้อง npm
+ใน v1.6.1 ไฟล์ SVG สำหรับเลเซอร์อาจทำเส้นรอบนอก (outline) ของลายหายไป ให้เปิดไฟล์ SVG ในโปรแกรมเลเซอร์แล้วตรวจก่อนแกะ  
+In v1.6.1 the laser SVG output can lose the outer contour (outline) of the design, so check the SVG in your laser software before engraving.
+
+## Fork ไปใช้ / Fork it
+
+กด **Fork** บน GitHub เพื่อคัดลอก repo ไปไว้ในบัญชีของคุณ แล้ว clone fork นั้น แก้ และเปิด pull request กลับมาได้ตามต้องการ  
+Use GitHub **Fork** to copy this repository to your account, then clone your fork, make changes, and open a pull request if you want to propose them.
+
+```bash
+git clone https://github.com/<your-account>/stamper.git
+cd stamper
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+## สำหรับนักพัฒนา / Developers
+
+- `app.py` binds `127.0.0.1` and uses default port `8765`
+- ทดสอบทั้งหมด: `./check.sh` (คอมไพล์ Python, ตรวจ JS, pytest และ `node --test`) ต้องติดตั้ง pytest แยก เพราะไม่อยู่ใน `requirements.txt`
+- ภาพหน้าจอ: `NO_BROWSER=1 python app.py` แล้วรัน `python tests/e2e_shots.py` (ต้องมี playwright)
+- ไลบรารีเบราว์เซอร์อยู่ใน `static/vendor/` ใช้งานออฟไลน์ได้ ไม่ต้อง npm
+- รายการไลเซนส์ของไลบรารี: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)
+- เวอร์ชันที่ปักหมุดอยู่ใน `requirements.txt` และชุดที่ติดตั้งครบอยู่ใน `requirements.lock`
+
+## Licence
+
+MIT. Copyright 2027 tanoihuafoo. See [`LICENSE`](LICENSE).
